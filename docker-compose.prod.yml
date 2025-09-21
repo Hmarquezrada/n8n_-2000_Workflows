@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  n8n-workflows:
+    image: mrmarquez93/n8n-workflows:latest
+    container_name: n8n-workflows-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - workflows_data:/app/workflows
+      - database_data:/app/database
+    environment:
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.n8n-workflows.rule=Host(`n8n-workflows.tu-dominio.com`)"
+      - "traefik.http.services.n8n-workflows.loadbalancer.server.port=8000"
+
+volumes:
+  workflows_data:
+    driver: local
+  database_data:
+    driver: local
